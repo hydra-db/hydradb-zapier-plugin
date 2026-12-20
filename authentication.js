@@ -1,5 +1,7 @@
 'use strict';
 
+const { version } = require('./package.json');
+
 const authentication = {
   type: 'custom',
   fields: [
@@ -34,15 +36,16 @@ const authentication = {
 };
 
 /**
- * Attach the Bearer authorization header to every request.
+ * Name this integration on every request, and attach the Bearer authorization header.
  * @param request - The outgoing request.
  * @param z - The Zapier request client.
  * @param bundle - The Zap bundle with authData.
- * @returns The request with the Authorization header set.
+ * @returns The request with the X-HydraDB-Client and Authorization headers set.
  */
 const beforeRequest = (request, z, bundle) => {
+  request.headers = request.headers || {};
+  request.headers['X-HydraDB-Client'] = `hydradb-zapier-plugin/${version}`;
   if (bundle.authData.apiKey) {
-    request.headers = request.headers || {};
     request.headers.Authorization = `Bearer ${bundle.authData.apiKey}`;
     request.headers['API-Version'] = '2';
   }
